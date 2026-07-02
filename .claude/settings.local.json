@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker --version)",
+      "Bash(docker compose *)",
+      "Bash(docker-compose --version)",
+      "Bash(docker info *)",
+      "Read(//var/log/**)",
+      "Bash(getent group *)",
+      "Bash(python3 *)",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('main.py'\\).read\\(\\)\\); print\\('main.py: syntax OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('app/main.py'\\).read\\(\\)\\); print\\('syntax ok'\\)\")",
+      "Bash(curl -fsSL -o zxing-browser.min.js \"https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js\")",
+      "Bash(ip -4 addr show scope global)",
+      "Bash(awk '/inet /{print $2, \"on\", $NF}')",
+      "Bash(sudo ss -ltnp 'sport = :80')",
+      "Bash(curl -sS -I http://127.0.0.1:80)",
+      "Bash(sudo systemctl is-active k3s)",
+      "Bash(curl -sS -o /dev/null -w \"app via 8080 -> HTTP %{http_code}\\\\n\" http://127.0.0.1:8080/healthz)",
+      "Bash(kubectl get *)",
+      "Bash(kubectl apply *)",
+      "Bash(curl -sS -o /dev/null -w \"HTTP %{http_code}\\\\n\" -H 'Host: felixkiosk.com' http://127.0.0.1/healthz)",
+      "Bash(curl -sS -H 'Host: felixkiosk.com' http://127.0.0.1/)",
+      "Bash(curl -sS -H 'Host: felixkiosk.com' -w \"\\\\n[HTTP %{http_code}]\\\\n\" http://127.0.0.1/)",
+      "Bash(curl -sS -L -H 'Host: felixkiosk.com' -w \"\\\\n[final HTTP %{http_code}]\\\\n\" http://127.0.0.1/)",
+      "Bash(curl -sS -o /dev/null -w \"%{redirect_url}\\\\n\" -H 'Host: felixkiosk.com' http://127.0.0.1/)",
+      "Bash(curl -sS -o /dev/null -w \"HTTP %{http_code}  redirect=%{redirect_url}\\\\n\" -H 'Host: felixkiosk.com' http://127.0.0.1/)",
+      "Bash(curl -sS -o /dev/null -w \"HTTP %{http_code}  redirect=%{redirect_url}\\\\n\" -H 'Host: spsunac.com' http://127.0.0.1/)",
+      "Bash(curl -sSk -o /dev/null -w \"HTTP %{http_code}\\\\n\" -H 'Host: spsunac.com' https://127.0.0.1/)",
+      "Bash(curl -sS -o /dev/null -w \"HTTP %{http_code}\\\\n\" -H 'Host: nope.example' http://127.0.0.1/)",
+      "Bash(getent hosts *)",
+      "Read(//etc/**)",
+      "Bash(curl -sS -v http://felixkiosk.com/)",
+      "Bash(curl -sS -L http://felixkiosk.com/)",
+      "Bash(curl -sS http://felixkiosk.com/login)",
+      "Bash(curl -sS -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://192.168.32.30/login)",
+      "Bash(curl -sS -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://192.168.32.30:8080/login)",
+      "Bash(curl -sS -o /dev/null -w \"HTTP %{http_code}\\\\n\" -H 'Host: felixkiosk.com' http://192.168.32.30/login)"
+    ]
+  }
+}

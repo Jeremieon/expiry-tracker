@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Categories — Felix Kiosk{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <h1>Manage categories</h1>
+  <span class="muted">{{ categories|length }} categor{{ 'y' if categories|length == 1 else 'ies' }}</span>
+</div>
+
+{% if error %}
+<p class="banner-error">{{ error }}</p>
+{% endif %}
+
+<form class="card form" method="post" action="/categories">
+  <div class="row">
+    <div class="col">
+      <label for="name">New category name</label>
+      <input type="text" id="name" name="name" placeholder="e.g. Milk &amp; Dairy" required>
+    </div>
+  </div>
+  <button type="submit">Add category</button>
+</form>
+
+{% if categories %}
+<table style="margin-top: 24px;">
+  <thead>
+    <tr><th>Category</th><th>Items</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for c in categories %}
+    <tr>
+      <td>
+        <span class="dot" style="background: {{ c.color or 'var(--accent)' }};"></span>
+        {{ c.name }}
+      </td>
+      <td>{{ counts.get(c.id, 0) }}</td>
+      <td>
+        <form method="post" action="/categories/{{ c.id }}/delete"
+              onsubmit="return confirm('Delete this category? Its items become uncategorised (they are not removed).');">
+          <button type="submit" class="link-btn">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% endblock %}

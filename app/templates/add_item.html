@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Add item — Felix Kiosk{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <h1>Add item</h1>
+</div>
+
+{% if added %}
+<p class="banner-success">Saved. Scanner is ready for the next item — barcode field is focused.</p>
+{% endif %}
+
+<form class="card form" method="post" action="/add" id="add-form">
+  <label for="barcode">Barcode <span class="muted small">(scan here, or leave blank for manual entry)</span></label>
+  <div class="scan-row">
+    <input
+      type="text"
+      id="barcode"
+      name="barcode"
+      autocomplete="off"
+      hx-get="/lookup/{value}"
+      hx-trigger="change"
+      hx-target="#name-field"
+      hx-swap="outerHTML"
+    >
+    <button type="button" class="btn-scan" id="scan-btn">📷 Scan</button>
+  </div>
+
+  <div class="scanner" id="scanner" hidden>
+    <video id="scan-video" muted playsinline></video>
+    <div class="scanner-bar">
+      <span id="scan-status">Point the camera at a barcode…</span>
+      <button type="button" id="scan-cancel">Cancel</button>
+    </div>
+  </div>
+
+  <div id="name-field">
+    {% include "_name_field.html" %}
+  </div>
+
+  <label for="category_id">Category</label>
+  <select id="category_id" name="category_id">
+    <option value="">— Uncategorised —</option>
+    {% for c in categories %}
+    <option value="{{ c.id }}">{{ c.name }}</option>
+    {% endfor %}
+  </select>
+  {% if not categories %}
+  <p class="hint">No categories yet — <a href="/categories">add some</a> to group your stock.</p>
+  {% endif %}
+
+  <div class="row">
+    <div class="col">
+      <label for="quantity">Quantity</label>
+      <input type="number" id="quantity" name="quantity" value="1" min="1" required>
+    </div>
+    <div class="col">
+      <label for="expiry_date">Expiry date</label>
+      <input type="date" id="expiry_date" name="expiry_date" value="{{ today }}" required>
+    </div>
+  </div>
+
+  <label for="notes">Notes <span class="muted small">(optional)</span></label>
+  <input type="text" id="notes" name="notes" placeholder="e.g. shelf 3, back fridge">
+
+  <button type="submit">Save item</button>
+</form>
+
+<script src="/static/zxing-browser.min.js"></script>
+<script>
+  // htmx's hx-get above uses a literal "{value}" placeholder; swap it for
+  // the real input value right before the request fires.
+  document.getElementById('barcode').addEventListener('htmx:configRequest', function (evt) {
+    var code = encodeURIComponent(evt.target.value || 'none');
+    evt.detail.path = '/lookup/' + code;
+  });
+
+  // After a save, keep focus on the barcode field so the scanner can fire
+  // straight into the next item.
+  window.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('barcode').focus();
+  });
+
+  // ---- camera barcode scanning (mobile) ----
+  // Uses the vendored ZXing library to read a barcode from the phone camera
+  // and drop it into the #barcode field, which fires the htmx name lookup.
+  (function () {
+    var btn = document.getElementById('scan-btn');
+    var box = document.getElementById('scanner');
+    var video = document.getElementById('scan-video');
+    var status = document.getElementById('scan-status');
+    var cancel = document.getElementById('scan-cancel');
+    var barcode = document.getElementById('barcode');
+    var reader = null;
+    var controls = null;
+
+    function stop() {
+      if (controls) { controls.stop(); controls = null; }
+      box.setAttribute('hidden', '');
+    }
+
+    btn.addEventListener('click', function () {
+      if (!window.ZXingBrowser || !navigator.mediaDevices) {
+        status.textContent = 'Camera scanning is not supported on this browser.';
+        box.removeAttribute('hidden');
+        return;
+      }
+      box.removeAttribute('hidden');
+      status.textContent = 'Point the camera at a barcode…';
+      reader = reader || new ZXingBrowser.BrowserMultiFormatReader();
+      // Prefer the rear camera on phones.
+      reader.decodeFromConstraints(
+        { video: { facingMode: { ideal: 'environment' } } },
+        video,
+        function (result, err, ctrl) {
+          if (ctrl && !controls) { controls = ctrl; }
+          if (result) {
+            barcode.value = result.getText();
+            stop();
+            // Fire the htmx name lookup + move on.
+            barcode.dispatchEvent(new Event('change', { bubbles: true }));
+            barcode.focus();
+          }
+        }
+      ).catch(function () {
+        status.textContent = 'Could not open the camera. Check camera permission and that the site is on HTTPS.';
+      });
+    });
+
+    cancel.addEventListener('click', stop);
+    window.addEventListener('pagehide', stop);
+  })();
+</script>
+
+{% endblock %}

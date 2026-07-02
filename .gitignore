@@ -1,0 +1,8 @@
+.env
+nginx/certs/
+data/
+backups/
+backup.log
+*.db
+__pycache__/
+*.pyc

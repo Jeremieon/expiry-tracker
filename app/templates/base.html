@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Felix Kiosk{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/htmx.min.js"></script>
+</head>
+<body>
+  {% if request.session.get('logged_in') %}
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>Felix Kiosk</span>
+    </a>
+    <nav>
+      <a href="/">Dashboard</a>
+      <a href="/add">Add item</a>
+      <a href="/categories">Categories</a>
+      <a class="nav-logout" href="/logout">Log out</a>
+    </nav>
+  </header>
+  {% endif %}
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+  {% if request.session.get('logged_in') %}
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© {{ now_year }} Felix Kiosk</span>
+      <nav class="footer-nav">
+        <a href="/">Dashboard</a>
+        <a href="/add">Add item</a>
+        <a href="/categories">Categories</a>
+      </nav>
+    </div>
+  </footer>
+  {% endif %}
+</body>
+</html>

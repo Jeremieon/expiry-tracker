@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in — Felix Kiosk{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <form class="login-card" method="post" action="/login">
+    <h1>Felix Kiosk</h1>
+    <p class="muted">Internal use only.</p>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autofocus required>
+    <button type="submit">Log in</button>
+  </form>
+</div>
+{% endblock %}

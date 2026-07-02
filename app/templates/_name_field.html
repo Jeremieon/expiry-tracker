@@ -1,0 +1,5 @@
+<div id="name-field">
+  <label for="name">Item name</label>
+  <input type="text" id="name" name="name" value="{{ name }}" required {% if not name %}placeholder="Type the product name once — it's remembered next time this barcode is scanned"{% endif %}>
+  {% if found %}<p class="hint">Recognised from a previous scan.</p>{% endif %}
+</div>

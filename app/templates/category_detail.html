@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — Felix Kiosk{% endblock %}
+{% block content %}
+
+<p class="muted small"><a href="/">&larr; All categories</a></p>
+<div class="page-head">
+  <h1>{{ title }}</h1>
+  <span class="muted">{{ total_count }} item{{ 's' if total_count != 1 else '' }}</span>
+</div>
+
+{% macro section(key, label, items) %}
+<section class="group group-{{ key }}">
+  <h2>
+    <span class="dot dot-{{ key }}"></span>
+    {{ label }}
+    <span class="count">{{ items|length }}</span>
+  </h2>
+  {% if items %}
+  <table>
+    <thead>
+      <tr><th>Item</th><th>Qty</th><th>Expiry</th><th>Days</th><th>Barcode</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for row in items %}
+      <tr>
+        <td>{{ row.item.name }}{% if row.item.notes %}<div class="muted small">{{ row.item.notes }}</div>{% endif %}</td>
+        <td>{{ row.item.quantity }}</td>
+        <td>{{ row.item.expiry_date.strftime('%Y-%m-%d') }}</td>
+        <td>
+          {% if row.days_left < 0 %}{{ -row.days_left }}d ago{% else %}{{ row.days_left }}d{% endif %}
+        </td>
+        <td class="muted small">{{ row.item.barcode or '—' }}</td>
+        <td>
+          <form method="post" action="/item/{{ row.item.id }}/remove" onsubmit="return confirm('Remove this item from the dashboard?');">
+            <button type="submit" class="link-btn">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted empty">Nothing here.</p>
+  {% endif %}
+</section>
+{% endmacro %}
+
+{{ section('expired', 'Expired', grouped.expired) }}
+{{ section('critical', 'Expiring soon (≤ ' + critical_days|string + ' days)', grouped.critical) }}
+{{ section('warning', 'Expiring later (≤ ' + warning_days|string + ' days)', grouped.warning) }}
+{{ section('ok', 'Fresh', grouped.ok) }}
+
+{% endblock %}
